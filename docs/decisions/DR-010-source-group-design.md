@@ -70,7 +70,7 @@ op = true
 | 記法 | 意味 | 例 |
 |---|---|---|
 | `op://` | 全 vault の全 SSH 鍵（op CLI で管理、warden がローカル署名） | `op://` |
-| `op://VAULT` | 指定 vault の SSH 鍵のみ（名前 or ID） | `op://emerada` |
+| `op://VAULT` | 指定 vault の SSH 鍵のみ（名前 or ID） | `op://Private` |
 | `op://VAULT/ITEM` | 特定の鍵のみ（名前 or ID） | `op://Private/kawaz-mbp-key` |
 | `agent:PATH` | SSH agent ソケットに転送（明示指定） | `agent:~/.ssh/agent.sock` |
 | `file:PATH` | 秘密鍵ファイルから読み込み（明示指定） | `file:~/.ssh/id_work` |

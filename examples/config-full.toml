@@ -30,7 +30,7 @@ command = "/path/to/notify-and-verify.sh"
 [[sources]]
 name = "work"
 members = [
-    "op://emerada",
+    "op://Private",
     "agent:~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock",
 ]
 

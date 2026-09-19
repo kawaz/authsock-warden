@@ -42,7 +42,7 @@ authsock-warden は「source」を鍵の出どころのグループとして扱�
 #### source とソケットの関係
 
 ```
-source "work" (members: op://emerada, agent:/path/to/1password.sock, file:~/.ssh/id_work)
+source "work" (members: op://Private, agent:/path/to/1password.sock, file:~/.ssh/id_work)
   └── socket /tmp/work.sock (filters: comment=~@work)
   └── socket /tmp/all.sock (no filters)
 
@@ -57,7 +57,7 @@ source "personal" (members: ~/.ssh/id_personal)
 ```bash
 # --source がグループを開始、以降の --socket はそのグループに属する
 authsock-warden run \
-  --source op://emerada,~/Library/.../agent.sock \
+  --source op://Private,~/Library/.../agent.sock \
   --socket /tmp/work.sock comment=*@work* \
   --socket /tmp/all.sock
 
@@ -191,7 +191,7 @@ command = "/path/to/notify-and-verify.sh"
 [[sources]]
 name = "work"
 members = [
-    "op://emerada",
+    "op://Private",
     "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock",
 ]
 

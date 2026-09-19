@@ -52,7 +52,7 @@ authsock-warden run --source op:// --socket /tmp/authsock-warden.sock
 
 # With filters
 authsock-warden run \
-  --source op://emerada \
+  --source op://Private \
   --socket /tmp/work.sock comment=*@work* type=ed25519
 
 # Use the proxy
@@ -72,7 +72,7 @@ Create `~/.config/authsock-warden/config.toml`:
 [[sources]]
 name = "work"
 members = [
-    "op://emerada",           # 1Password vault (warden signs locally)
+    "op://Private",           # 1Password vault (warden signs locally)
     "agent:~/.ssh/agent.sock", # SSH agent proxy (upstream signs)
 ]
 
