@@ -13,7 +13,7 @@ The "warden" (guardian) of your `SSH_AUTH_SOCK` -- controls which keys are visib
 - **Per-key timeouts** -- Independent timeout and forget-after settings per key
 - **4-state key lifecycle** -- Not Loaded -> Active -> Locked -> Forgotten
 - **Remote re-auth** -- Unlock locked keys via external command (Passkey, push notification) without TouchID
-- **Memory protection** -- Private keys zeroized on drop, mlocked, ptrace/core dumps denied
+- **Memory protection** -- Private keys zeroized on drop and mlocked. On macOS, what keeps other processes of the same user from reading the process memory, attaching a debugger or injecting libraries is the release signing: Hardened Runtime (`codesign --options runtime`) with none of the entitlements that relax it (`get-task-allow` etc.). `ptrace(PT_DENY_ATTACH)`, the `DYLD_INSERT_LIBRARIES` warning and the zero core dump limit are extra layers, not boundaries: `PT_DENY_ATTACH` stops ptrace and lldb but not reads through the task port, and an injected library runs before the warning is checked. Builds from source are not signed this way and do not get this protection
 - **Smart key discovery** -- Disk cache + 1Password agent fast path + op CLI fallback (typically ~5s first run, instant thereafter)
 - **OS service** -- Register as launchd (macOS) or systemd (Linux) service
 

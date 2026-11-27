@@ -21,7 +21,7 @@ authsock（SSH_AUTH_SOCK）+ warden（番人・管理人）
 3. **フィルタレイヤー** — ソケット単位で公開鍵の可視性を制御（authsock-filter由来）
 4. **ポリシーエンジン** — 鍵ごと・ソケットごとの署名許可条件（3層ポリシー）
 5. **鍵ライフサイクル管理** — 4状態遷移、タイムアウト、re-auth
-6. **セキュリティ** — メモリ保護（mlock, zeroize）、デバッガ拒否
+6. **セキュリティ** — メモリ保護（hardened runtime での署名、mlock, zeroize）
 
 ### source グループ
 
@@ -164,12 +164,17 @@ command でユーザーが自由に認証フローを組める（TouchID ラッ�
 
 ### セキュリティ設計
 
-| レイヤー | 手法 | 効果 |
-|---|---|---|
-| L0 | DYLD_INSERT_LIBRARIES 検出・拒否 | hook注入対策 |
-| L1 | ptrace(PT_DENY_ATTACH) | デバッガアタッチ拒否 |
-| L2 | mlock() | スワップ禁止 |
-| L3 | zeroize クレート | Drop時自動ゼロクリア |
+macOS で同じ uid の他プロセスからメモリの読み書き・デバッガの接続・ライブラリの差し込みを断る境界は、配布バイナリの署名だけ。release ワークフローで Developer ID と `codesign --options runtime` (hardened runtime) で署名し、保護を緩める entitlement (`com.apple.security.get-task-allow`、`cs.allow-dyld-environment-variables`、`cs.disable-library-validation`、`cs.disable-executable-page-protection`) を付けない。カーネル (AMFI) が task port の取得、ptrace の接続、起動時の `DYLD_INSERT_LIBRARIES` を断る。ソースからのビルドはこの署名を持たないので、この境界も持たない。根拠は reference の `macos-process-protection` の M1、M2。
+
+プロセスの中で行う次の手法は、境界が崩れた時の被害を減らすか、別の経路を塞ぐもので、境界にはならない。
+
+| レイヤー | 手法 | 効果 | 効かないもの |
+|---|---|---|---|
+| L0 | DYLD_INSERT_LIBRARIES の検出 (警告を出すだけ) | 差し込みの痕跡をログに残す | 差し込まれたライブラリの constructor は `main` より前に動くので、検出の前に秘密に触れる |
+| L1 | ptrace(PT_DENY_ATTACH) | ptrace での接続と `lldb` を断る | task port からのメモリの読み書きは止めない |
+| L2 | mlock() | スワップ禁止 | 動作中のメモリの読み取り |
+| L3 | zeroize クレート | Drop時自動ゼロクリア | 使っている間の値 |
+| L4 | `setrlimit(RLIMIT_CORE)` を 0 | コアダンプのファイルに写るのを防ぐ | `get-task-allow` の無いプロセスのコアダンプは上限に依らずカーネルが断るので、macOS では重ねの守り |
 
 ### プロセス判定
 - macOS: LOCAL_PEERPID でクライアントPID取得 → proc_pidpath/sysctl で親方向に遡上
