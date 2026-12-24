@@ -2,7 +2,7 @@
 
 ## 症状
 
-GitHub Actions の release ワークフロー（`.github/workflows/release.yml` の `Build (*-apple-darwin)` ジョブ → `Notarize binary (macOS)` ステップ）で次のエラーで失敗する:
+GitHub Actions の release ワークフロー（`.github/workflows/release.yml` が呼ぶ `build.yml` の `Build (*-apple-darwin)` ジョブ → `Notarize binary (macOS)` ステップ）で次のエラーで失敗する:
 
 ```
 xcrun notarytool store-credentials "notary-profile" \

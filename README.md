@@ -41,6 +41,21 @@ brew install kawaz/tap/authsock-warden
 cargo install --path .
 ```
 
+### Verifying where an archive was built
+
+Archives from releases after v0.1.29 carry an [artifact attestation](https://docs.github.com/en/actions/concepts/security/artifact-attestations) that records which commit this repository's release workflow built them from. You can verify it with the [GitHub CLI](https://cli.github.com/):
+
+```bash
+# A downloaded archive
+gh attestation verify authsock-warden-x86_64-unknown-linux-gnu.tar.gz --repo kawaz/authsock-warden
+
+# The archive Homebrew installs from (macOS)
+brew fetch --cask kawaz/tap/authsock-warden
+gh attestation verify "$(brew --cache --cask kawaz/tap/authsock-warden)" --repo kawaz/authsock-warden
+```
+
+The command exits 0 when verification succeeds, and non-zero for a modified file or a file without an attestation. The attestation covers the archive itself, so verify it before extracting; the extracted app or binary cannot be verified on its own. It proves only where the archive was built, not that the code is safe.
+
 ## Quick Start
 
 ```bash
