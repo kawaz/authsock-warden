@@ -64,7 +64,7 @@ release bump="patch": ensure-clean check test build
     # Commit and push (GitHub Actions creates tag + release automatically)
     jj describe -m "Release v${new_version}"
     jj new
-    jj bookmark set main -r @-
+    jj bookmark advance main --to @-
     just push
 
     # Watch release workflow
